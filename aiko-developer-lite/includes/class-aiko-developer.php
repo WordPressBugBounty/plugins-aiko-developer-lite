@@ -169,7 +169,7 @@ class Aiko_Developer_Lite {
 					</p>
 					<div class="aiko-developer-code-actions">
 						<?php
-						$model = get_option( 'aiko_developer_openai_model', 'o3-mini' );
+						$model = get_option( 'aiko_developer_openai_model', '' );
 						$model = $this->core->get_aiko_developer_o1_preview_fallback( $model, 'developer' );
 						if ( ! empty( $functional_requirements ) ) {
 							?>
@@ -221,7 +221,7 @@ class Aiko_Developer_Lite {
 							<textarea id="aiko-developer-input" name="aiko-developer-input" rows="12" cols="100" placeholder="<?php echo empty( $functional_requirements ) ? esc_html__( 'Please type in your functional requirements', 'aiko-developer-lite' ) : esc_html__( 'Please type in your improvement idea', 'aiko-developer-lite' ); ?>"></textarea>
 							<div class="aiko-developer-code-actions">
 								<?php
-								$model = get_option( 'aiko_developer_openai_model', 'o3-mini' );
+								$model = get_option( 'aiko_developer_openai_model', '' );
 								$model = $this->core->get_aiko_developer_o1_preview_fallback( $model, 'developer' );
 								if ( empty( $functional_requirements ) ) {
 									?>

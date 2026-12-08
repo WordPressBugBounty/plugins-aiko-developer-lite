@@ -3,7 +3,7 @@ jQuery( document ).ready( function( $ ) { "use strict";
 	// Variables
 	var postID = $( '#post_ID' ).val();
 	var ajaxUrl = aiko_developer_object.ajax_url
-	var apiKey = aiko_developer_object.api_key;
+	var hasApiKey = aiko_developer_object.has_api_key === '1';
 	var settingsPage = aiko_developer_object.link;
 	const messages = aiko_developer_object.plugin_messages;
 	const selectedModel = aiko_developer_object.selected_model;
@@ -268,7 +268,7 @@ jQuery( document ).ready( function( $ ) { "use strict";
 			$( '#aiko-developer-alert-ok' ).data( 'action', 'error-empty-fr' );
 			event.preventDefault();
 			return;
-		} else if ( apiKey === '' ) {
+		} else if ( ! hasApiKey ) {
 			$( '#aiko-developer-alert-popup-overlay' ).fadeIn();
 			$( '#aiko-developer-alert-text' ).text( aiko_developer_get_message( "error-no-api-key" ) );
 			$( '#aiko-developer-alert-ok' ).data( 'action', 'openai-api-url' );
@@ -422,7 +422,7 @@ jQuery( document ).ready( function( $ ) { "use strict";
 	$( '#aiko-developer-functional-requirements-rephrase' ).on( 'click', function() {
 		event.preventDefault();
 
-		if ( apiKey === '' ) {
+		if ( ! hasApiKey ) {
 			$( '#aiko-developer-alert-popup-overlay' ).fadeIn();
 			$( '#aiko-developer-alert-text' ).text( aiko_developer_get_message( "error-no-api-key" ) );
 			$( '#aiko-developer-alert-ok' ).data( 'action', 'openai-api-url' );
@@ -518,7 +518,7 @@ jQuery( document ).ready( function( $ ) { "use strict";
 	$( '#aiko-developer-user-prompt-rephrase, #aiko-developer-show-rephrase' ).on( 'click', function() {
 		event.preventDefault();
 
-		if ( apiKey === '' ) {
+		if ( ! hasApiKey ) {
 			$( '#aiko-developer-alert-popup-overlay' ).fadeIn();
 			$( '#aiko-developer-alert-text' ).text( aiko_developer_get_message( "error-no-api-key" ) );
 			$( '#aiko-developer-alert-ok' ).data( 'action', 'openai-api-url' );

@@ -6,27 +6,36 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Aiko_Developer_Core_Framework {
 	private function aiko_developer_enqueue_scripts() {
-		global $typenow;
+		if ( ! $this->aiko_developer_is_user_admin() ) {
+			return;
+		}
 
 		$screen = get_current_screen();
-		$page   = preg_replace( '/.*page_/', '', $screen->id );
+		if ( ! $screen ) {
+			return;
+		}
 
-		if ( 'aiko_developer' === $typenow || 'aiko-developer-home' === $page || 'aiko-developer-settings' === $page ) {
+		// WP_Screen takes post_type from the request on any screen, so the base must match too.
+		$is_post_type_screen = in_array( $screen->base, array( 'post', 'edit' ), true ) && 'aiko_developer' === $screen->post_type;
+		$page                = preg_replace( '/.*page_/', '', $screen->id );
+		$is_plugin_page      = in_array( $page, array( 'aiko-developer-home', 'aiko-developer-settings' ), true );
+
+		if ( $is_post_type_screen || $is_plugin_page ) {
 			wp_enqueue_style( 'aiko-developer-style', plugin_dir_url( __DIR__ ) . 'css/style.css', array(), filemtime( plugin_dir_path( dirname( __DIR__ ) ) . 'framework/css/style.css' ) );
 			wp_enqueue_script( 'aiko-developer-script', plugin_dir_url( dirname( __DIR__ ) ) . 'assets/js/script.js', array( 'jquery' ), filemtime( plugin_dir_path( dirname( __DIR__ ) ) . 'assets/js/script.js' ), true );
 			$ai_selection = get_option( 'aiko_developer_ai_selection', 'openai' );
-			$key = 'aiko_developer_' . $ai_selection . '_api_key';
-			$api_key = get_option( $key, '' ); 
+			$key          = 'aiko_developer_' . $ai_selection . '_api_key';
+			$has_api_key  = '' !== (string) get_option( $key, '' );
 			wp_localize_script(
 				'aiko-developer-script',
 				'aiko_developer_object',
 				array(
 					'ajax_url'             => admin_url( 'admin-ajax.php' ),
 					'ai_selection'         => $ai_selection,
-					'api_key'              => $api_key,
+					'has_api_key'          => $has_api_key ? '1' : '0',
 					'link'                 => admin_url( 'admin.php?page=aiko-developer-settings' ),
 					'plugin_messages'      => $this->get_aiko_developer_messages_localize(),
-					'selected_model'       => get_option( 'aiko_developer_openai_model', 'o3-mini' ),
+					'selected_model'       => $this->aiko_developer_o1_preview_fallback( get_option( 'aiko_developer_openai_model', '' ), 'developer' ),
 					'selected_temperature' => get_option( 'aiko_developer_temperature', '0' ),
 				)
 			);
@@ -46,21 +55,7 @@ class Aiko_Developer_Core_Framework {
 	}
 
 	private function aiko_developer_is_user_admin() {
-		if ( isset( $GLOBALS['current_user'] ) ) {
-			global $current_user;
-		} else {
-			$current_user = null;
-		}
-
-		if ( $current_user ) {
-			if ( in_array( 'administrator', $current_user->roles ) ) {
-				return true;
-			} else { 
-				return false;
-			}
-		} else {
-			return false;
-		}
+		return is_user_logged_in() && current_user_can( 'manage_options' );
 	}
 
 	public function get_aiko_developer_is_user_admin() {
@@ -362,18 +357,33 @@ class Aiko_Developer_Core_Framework {
 		$this->aiko_developer_new_fields_update();
 	}
 
+	private function aiko_developer_openai_models() {
+		return array(
+			'gpt-6.2-astra' => 'GPT-6.2 Astra',
+			'gpt-6.2-sol'   => 'GPT-6.2 Sol',
+			'gpt-6.1-terra' => 'GPT-6.1 Terra',
+			'gpt-6-luna'    => 'GPT-6 Luna',
+		);
+	}
+
+	public function get_aiko_developer_openai_models() {
+		return $this->aiko_developer_openai_models();
+	}
+
+	private function aiko_developer_default_model( $role ) {
+		return 'consultant' === $role ? 'gpt-6.1-terra' : 'gpt-6.2-sol';
+	}
+
+	public function get_aiko_developer_default_model( $role ) {
+		return $this->aiko_developer_default_model( $role );
+	}
+
+	// Any saved model that is no longer offered (o1, o3-mini, gpt-4.1, ...) falls back to the role default.
 	private function aiko_developer_o1_preview_fallback( $model, $role ) {
-		if ( 'o1-preview' === $model ) {
-			return 'o1';
-		} elseif ( 'gpt-4' === $model || 'gpt-4-turbo' === $model ) {
-			if ( 'consultant' === $role ) {
-				return 'gpt-4.1';
-			} else {
-				return 'o3-mini';
-			}
-		} else {
+		if ( array_key_exists( $model, $this->aiko_developer_openai_models() ) ) {
 			return $model;
 		}
+		return $this->aiko_developer_default_model( $role );
 	}
 
 	public function get_aiko_developer_o1_preview_fallback( $model, $role ) {

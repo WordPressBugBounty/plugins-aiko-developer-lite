@@ -3,9 +3,9 @@
 Contributors: boldthemes
 Tags: AI, AI WordPress, AI code generator, AI developer, AI programmer
 Requires at least: 5.0
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,7 +106,7 @@ To get the best results from the AIKO, it’s essential to craft clear and effec
 
 = Can I see the example? =
  
-Yes. You can try to use OpenAI model 4o Mini and try with this prompt: 
+Yes. You can try to use OpenAI model GPT-6.2 Sol and try with this prompt: 
 
 "Develop a WordPress plugin that prompts visitors to verify their age before accessing the site. The age verification pop-up must be displayed in fullscreen mode. It should include a title, a subtitle, descriptive text, and a button for user interaction. Users must be able to close the pop-up by clicking the button. Once closed, the pop-up should not reappear for the same user for a duration of 5 days. Implement customizer option to enable or disable the pop-up. Also, provide options to customize the title, subtitle, descriptive text, and button text displayed in the pop-up"
 
@@ -133,6 +133,14 @@ Of course:
 13. Settings page
 
 == Changelog ==
+
+= 2.0.4 =
+
+* Security fixes.
+* Plugin assets now load only for administrators on AIKO screens
+* Administrator check now uses the manage_options capability
+* OpenAI models updated: GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna
+* Previously selected models that are no longer available fall back to the new defaults
 
 = 2.0.3 =
 

@@ -129,19 +129,7 @@ class Aiko_Developer_Render_Framework {
 	}
 
 	private function aiko_developer_openai_model_array() {
-		$models = array(
-			'o4-mini'      => 'o4-mini',
-			'o3'           => 'o3',
-			'o3-mini'      => 'o3-mini',
-			'o1'           => 'o1',
-			'o1-mini'      => 'o1-mini',
-			'gpt-4.1'      => 'gpt-4.1',
-			'gpt-4.1-mini' => 'gpt-4.1-mini',
-			'gpt-4.1-nano' => 'gpt-4.1-nano',
-			'gpt-4o'       => 'gpt-4o',
-			'gpt-4o-mini'  => 'gpt-4o-mini',
-		);
-		return $models;
+		return $this->core->get_aiko_developer_openai_models();
 	}
 
 	public function get_aiko_developer_openai_model_array() {
@@ -149,7 +137,7 @@ class Aiko_Developer_Render_Framework {
 	}
 
 	private function aiko_developer_render_openai_model_field() {
-		$model   = get_option( 'aiko_developer_openai_model', 'o3-mini' );
+		$model   = get_option( 'aiko_developer_openai_model', '' );
 		$model   = $this->core->get_aiko_developer_o1_preview_fallback( $model, 'developer' );
 		$options = $this->get_aiko_developer_openai_model_array();
 		?>
@@ -170,7 +158,8 @@ class Aiko_Developer_Render_Framework {
 	}
 
 	private function aiko_developer_render_consultant_openai_model_field() {
-		$consultant_model = get_option( 'aiko_developer_consultant_openai_model', 'gpt-4.1' );
+		$consultant_model = get_option( 'aiko_developer_consultant_openai_model', '' );
+		$consultant_model = $this->core->get_aiko_developer_o1_preview_fallback( $consultant_model, 'consultant' );
 		$options          = $this->get_aiko_developer_openai_model_array();
 		?>
 		<select name="aiko_developer_consultant_openai_model" class="regular-text">

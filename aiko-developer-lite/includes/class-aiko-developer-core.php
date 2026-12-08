@@ -89,12 +89,8 @@ class Aiko_Developer_Core_Lite extends Aiko_Developer_Core_Framework {
 			$url     = 'https://api.openai.com/v1/chat/completions';
 			$api_key = get_option( 'aiko_developer_openai_api_key', '' );
 
-			$model   = get_option( 'aiko_developer_openai_model', 'o3-mini' );
+			$model   = get_option( 'aiko_developer_openai_model', '' );
 			$model   = $this->get_aiko_developer_o1_preview_fallback( $model, 'developer' );
-			$o1_flag = 'o1' === $model || 'o1-mini' === $model || 'o3-mini' === $model || 'o3' === $model || 'o4-mini' === $model;
-
-			$o1_mini_flag = 'o1-mini' === $model;
-
 			$post_title = get_the_title( $post_id );
 
 			$prompts_json = file_get_contents( plugin_dir_path( __DIR__ ) . 'framework/json/prompts.json' );
@@ -125,14 +121,14 @@ class Aiko_Developer_Core_Lite extends Aiko_Developer_Core_Framework {
 
 			$messages = array(
 				array(
-					'role'    => $o1_mini_flag ? 'user' : 'system',
+					'role'    => 'system',
 					'content' => $developer_message,
 				),
 			);
 
 			$code_fixer_messages = array( 
 				array(
-					'role'    => $o1_mini_flag ? 'user' : 'system',
+					'role'    => 'system',
 					'content' => $code_fixer_message,
 				),
 			);
@@ -164,8 +160,7 @@ class Aiko_Developer_Core_Lite extends Aiko_Developer_Core_Framework {
 					array(
 						'model'                                           => $model,
 						'messages'                                        => $messages,
-						'temperature'                                     => $o1_flag ? 1 : 0,
-						$o1_flag ? 'max_completion_tokens' : 'max_tokens' => $o1_flag ? 16384 : 4096,
+						'max_completion_tokens'                           => 16384,
 					)
 				),
 			);
@@ -205,8 +200,7 @@ class Aiko_Developer_Core_Lite extends Aiko_Developer_Core_Framework {
 							array(
 								'model'                                           => $model,
 								'messages'                                        => $code_fixer_messages,
-								'temperature'                                     => $o1_flag ? 1 : 0,
-								$o1_flag ? 'max_completion_tokens' : 'max_tokens' => $o1_flag ? 16384 : 4096,
+								'max_completion_tokens'                           => 16384,
 							)
 						),
 					);
